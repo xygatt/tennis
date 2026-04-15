@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A조 vs B조 친선 대진표</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #f8fafc;
+    color: #1e293b;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 28px 16px; }
+
+  /* Header */
+  .header { text-align: center; margin-bottom: 30px; }
+  .header h1 {
+    font-size: 26px; font-weight: 900; letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #dc2626, #2563eb);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .header p { font-size: 13px; color: #64748b; margin-top: 6px; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 6px; margin-bottom: 22px; overflow-x: auto; padding-bottom: 4px; }
+  .tab {
+    flex: 1; min-width: 82px; padding: 10px 6px; border: 1px solid #e2e8f0;
+    border-radius: 10px; background: #fff; color: #64748b; font-size: 13px;
+    font-weight: 700; cursor: pointer; text-align: center; line-height: 1.3;
+    transition: all .15s;
+  }
+  .tab:hover { border-color: #cbd5e1; }
+  .tab.active { background: #1e293b; color: #fff; border-color: #1e293b; }
+  .tab small { display: block; font-size: 9px; font-weight: 600; opacity: .7; margin-top: 2px; }
+
+  /* Round header */
+  .round-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .round-head h2 { font-size: 18px; font-weight: 800; }
+  .round-head h2 span { font-size: 13px; color: #64748b; font-weight: 600; }
+  .round-head .sub { font-size: 12px; color: #94a3b8; }
+
+  /* Courts grid */
+  .courts { display: flex; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  .court {
+    flex: 1; min-width: 220px; background: #fff; border: 1px solid #e2e8f0;
+    border-radius: 12px; padding: 16px; position: relative;
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  }
+  .court.highlight {
+    background: linear-gradient(135deg, #fef3c7, #fff7ed);
+    border: 2px solid #f59e0b;
+    box-shadow: 0 4px 20px rgba(245,158,11,.2);
+  }
+  .court-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .court-num { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 1px; }
+  .court-type { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+  .vs { text-align: center; font-size: 12px; font-weight: 800; color: #94a3b8; letter-spacing: 2px; margin: 8px 0; }
+  .team { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .team-label { font-size: 10px; font-weight: 700; width: 14px; flex-shrink: 0; }
+  .player {
+    font-size: 13px; font-weight: 600; color: #1e293b;
+    background: #f1f5f9; padding: 2px 8px; border-radius: 6px;
+  }
+  .big-match-badge {
+    position: absolute; top: -10px; right: 12px;
+    background: #f59e0b; color: #fff; font-size: 10px; font-weight: 800;
+    padding: 2px 10px; border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(245,158,11,.4);
+  }
+
+  /* Rest */
+  .rest-box {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+    padding: 14px; margin-bottom: 24px;
+  }
+  .rest-title { font-size: 12px; font-weight: 700; color: #94a3b8; margin-bottom: 8px; }
+  .rest-row { display: flex; gap: 20px; flex-wrap: wrap; }
+  .rest-group span.label { font-size: 11px; font-weight: 700; margin-right: 6px; }
+  .rest-group span.name { font-size: 12px; color: #64748b; margin-right: 8px; }
+
+  /* Stats button */
+  .stats-btn {
+    width: 100%; padding: 12px 0; border: 1px solid #e2e8f0; border-radius: 10px;
+    background: #fff; color: #1e293b; font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: all .15s;
+  }
+  .stats-btn.open { background: #1e293b; color: #fff; margin-bottom: 16px; }
+
+  /* Stats panel */
+  .stats-panel { display: none; gap: 16px; flex-wrap: wrap; }
+  .stats-panel.show { display: flex; }
+  .stats-card { flex: 1; min-width: 280px; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #fff; }
+  .stats-card-head { color: #fff; padding: 10px 14px; font-size: 14px; font-weight: 800; }
+  .stats-row {
+    display: flex; align-items: center; padding: 6px 14px; gap: 10px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .stats-info { flex: 1; display: flex; align-items: center; gap: 6px; }
+  .stats-name { font-size: 13px; font-weight: 700; }
+  .stats-tag { font-size: 10px; color: #94a3b8; }
+  .stats-meta { font-size: 10px; }
+  .stats-bars { display: flex; align-items: center; gap: 4px; }
+  .bar { width: 14px; height: 14px; border-radius: 3px; }
+  .stats-count { font-size: 13px; font-weight: 800; margin-left: 4px; min-width: 16px; text-align: right; }
+
+  /* Legend */
+  .legend {
+    margin-top: 20px; padding: 14px; background: #fff; border: 1px solid #e2e8f0;
+    border-radius: 10px; display: flex; gap: 16px; flex-wrap: wrap;
+    font-size: 11px; color: #64748b;
+  }
+  .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
+
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <h1>🎾 A조 vs B조 친선 대진표</h1>
+    <p>코트 3개 · 6라운드 · 라운드당 25분+교체 5분 · 총 3시간</p>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="round-head">
+    <h2 id="roundTitle"></h2>
+    <span class="sub" id="roundSub"></span>
+  </div>
+
+  <div class="courts" id="courts"></div>
+
+  <div class="rest-box" id="restBox"></div>
+
+  <button class="stats-btn" id="statsBtn" onclick="toggleStats()">📊 선수별 출전 통계 보기 ▼</button>
+  <div class="stats-panel" id="statsPanel"></div>
+
+  <div class="legend">
+    <span><span class="legend-dot" style="background:#2563eb"></span>남남복식</span>
+    <span><span class="legend-dot" style="background:#d946ef"></span>혼합복식</span>
+    <span><span class="legend-dot" style="background:#f59e0b"></span>이벤트 잡복</span>
+    <span style="border-left:1px solid #cbd5e1;padding-left:10px">⭐ 3R 코트1 = 필수 빅매치</span>
+  </div>
+</div>
+
+<script>
+const ROUNDS = [
+  {
+    round:1, label:"1라운드", tag:"공식경기",
+    matches:[
+      {court:1,type:"남남복식",tc:"#2563eb",tA:["이용훈","이호성"],tB:["조민호","정상화"]},
+      {court:2,type:"남남복식",tc:"#2563eb",tA:["박철용","이광오"],tB:["임기훈","정용길"]},
+      {court:3,type:"혼합복식",tc:"#d946ef",tA:["유치동","안혜림"],tB:["한재훈","육보경"]}
+    ],
+    restA:["박종연","김동현","남계승","박수현"], restB:["남진우","한선호","이나은"]
+  },
+  {
+    round:2, label:"2라운드", tag:"공식경기",
+    matches:[
+      {court:1,type:"남남복식",tc:"#2563eb",tA:["박종연","남계승"],tB:["정상화","임기훈"]},
+      {court:2,type:"혼합복식",tc:"#d946ef",tA:["유치동","박수현"],tB:["정용길","한선호"]},
+      {court:3,type:"혼합복식",tc:"#d946ef",tA:["이호성","안혜림"],tB:["남진우","이나은"]}
+    ],
+    restA:["이용훈","박철용","이광오","김동현"], restB:["조민호","한재훈","육보경"]
+  },
+  {
+    round:3, label:"3라운드", tag:"⭐ 빅매치",
+    matches:[
+      {court:1,type:"남남복식",tc:"#2563eb",tA:["박종연","이용훈"],tB:["조민호","한재훈"],hl:true},
+      {court:2,type:"남남복식",tc:"#2563eb",tA:["유치동","이광오"],tB:["정상화","임기훈"]},
+      {court:3,type:"혼합복식",tc:"#d946ef",tA:["박철용","박수현"],tB:["남진우","육보경"]}
+    ],
+    restA:["이호성","김동현","남계승","안혜림"], restB:["정용길","한선호","이나은"]
+  },
+  {
+    round:4, label:"4라운드", tag:"공식경기",
+    matches:[
+      {court:1,type:"남남복식",tc:"#2563eb",tA:["이호성","김동현"],tB:["한재훈","조민호"]},
+      {court:2,type:"혼합복식",tc:"#d946ef",tA:["이광오","안혜림"],tB:["남진우","한선호"]},
+      {court:3,type:"혼합복식",tc:"#d946ef",tA:["남계승","박수현"],tB:["정용길","이나은"]}
+    ],
+    restA:["이용훈","박철용","유치동","박종연"], restB:["정상화","임기훈","육보경"]
+  },
+  {
+    round:5, label:"5라운드", tag:"공식경기",
+    matches:[
+      {court:1,type:"남남복식",tc:"#2563eb",tA:["박종연","이용훈"],tB:["조민호","임기훈"]},
+      {court:2,type:"남남복식",tc:"#2563eb",tA:["유치동","김동현"],tB:["한재훈","정용길"]},
+      {court:3,type:"혼합복식",tc:"#d946ef",tA:["박철용","안혜림"],tB:["정상화","육보경"]}
+    ],
+    restA:["이호성","이광오","남계승","박수현"], restB:["남진우","한선호","이나은"]
+  },
+  {
+    round:6, label:"6라운드", tag:"🎉 이벤트 잡복",
+    matches:[
+      {court:1,type:"잡복 · 남남vs남남",tc:"#f59e0b",tA:["남계승(A)","조민호(B)"],tB:["이호성(A)","정용길(B)"],ev:true},
+      {court:2,type:"잡복 · 남여vs여여",tc:"#f59e0b",tA:["김동현(A)","이나은(B)"],tB:["박수현(A)","한선호(B)"],ev:true},
+      {court:3,type:"잡복 · 남여vs남남",tc:"#f59e0b",tA:["이광오(A)","육보경(B)"],tB:["박철용(A)","남진우(B)"],ev:true}
+    ],
+    restA:["이용훈","유치동","안혜림","박종연"], restB:["정상화","임기훈","한재훈"]
+  }
+];
+
+const PA=[
+  {n:"박종연",g:"남",e:"10년"},{n:"유치동",g:"남",e:"6년"},{n:"이용훈",g:"남",e:"6년"},
+  {n:"이호성",g:"남",e:"3년"},{n:"박철용",g:"남",e:"2년3개월"},{n:"이광오",g:"남",e:"2년"},
+  {n:"김동현",g:"남",e:"1년9개월"},{n:"남계승",g:"남",e:"1년6개월"},
+  {n:"안혜림",g:"여",e:"1년"},{n:"박수현",g:"여",e:"3개월"}
+];
+const PB=[
+  {n:"한재훈",g:"남",e:"3년"},{n:"조민호",g:"남",e:"3년"},{n:"정상화",g:"남",e:"3년"},
+  {n:"임기훈",g:"남",e:"2년"},{n:"육보경",g:"여",e:"2년"},{n:"정용길",g:"남",e:"1년6개월"},
+  {n:"한선호",g:"여",e:"1년"},{n:"이나은",g:"여",e:"1년"},
+  {n:"남진우",g:"남",e:"6개월",beg:true}
+];
+
+function cnt(name){
+  const c=name.replace(/\(.*?\)/,"");
+  let n=0;
+  ROUNDS.forEach(r=>r.matches.forEach(m=>{
+    [...m.tA,...m.tB].forEach(p=>{if(p.replace(/\(.*?\)/,"")=== c)n++;});
+  }));
+  return n;
+}
+
+let cur=0;
+
+function render(){
+  // tabs
+  const tabs=document.getElementById("tabs");
+  tabs.innerHTML=ROUNDS.map((r,i)=>
+    `<button class="tab${i===cur?' active':''}" onclick="go(${i})">
+      <div>${r.label}</div><small>${r.tag}</small>
+    </button>`
+  ).join("");
+
+  const r=ROUNDS[cur];
+  document.getElementById("roundTitle").innerHTML=`${r.label} <span>${r.tag}</span>`;
+  document.getElementById("roundSub").textContent=r.round===6?"A·B 그룹 섞어 팀 구성":"A조 vs B조";
+
+  // courts
+  const box=document.getElementById("courts");
+  box.innerHTML=r.matches.map(m=>{
+    const hl=m.hl?"highlight":"";
+    const badge=m.hl?`<div class="big-match-badge">필수 빅매치 ⭐</div>`:"";
+    const lA=m.ev?"":`<span class="team-label" style="color:#dc2626">A</span>`;
+    const lB=m.ev?"":`<span class="team-label" style="color:#2563eb">B</span>`;
+    return `<div class="court ${hl}">
+      ${badge}
+      <div class="court-top">
+        <span class="court-num">코트 ${m.court}</span>
+        <span class="court-type" style="color:${m.tc};background:${m.tc}18">${m.type}</span>
+      </div>
+      <div class="team">${lA}${m.tA.map(p=>`<span class="player">${p}</span>`).join("")}</div>
+      <div class="vs">VS</div>
+      <div class="team">${lB}${m.tB.map(p=>`<span class="player">${p}</span>`).join("")}</div>
+    </div>`;
+  }).join("");
+
+  // rest
+  const rb=document.getElementById("restBox");
+  rb.innerHTML=`<div class="rest-title">🪑 휴식</div>
+    <div class="rest-row">
+      <div class="rest-group"><span class="label" style="color:#dc2626">A조</span>${r.restA.map(n=>`<span class="name">${n}</span>`).join("")}</div>
+      <div class="rest-group"><span class="label" style="color:#2563eb">B조</span>${r.restB.map(n=>`<span class="name">${n}</span>`).join("")}</div>
+    </div>`;
+}
+
+function go(i){cur=i;render();}
+
+function toggleStats(){
+  const btn=document.getElementById("statsBtn");
+  const panel=document.getElementById("statsPanel");
+  const open=panel.classList.toggle("show");
+  btn.classList.toggle("open",open);
+  btn.textContent=open?"📊 선수별 출전 통계 접기 ▲":"📊 선수별 출전 통계 보기 ▼";
+  if(open && !panel.dataset.built){
+    panel.dataset.built="1";
+    const html=[{l:"A조",p:PA,c:"#dc2626"},{l:"B조",p:PB,c:"#2563eb"}].map(g=>{
+      const rows=g.p.map(p=>{
+        const games=cnt(p.n);
+        const mc=p.g==="여"?"#ec4899":"#64748b";
+        const tag=p.beg?`<span class="stats-tag">초보</span>`:"";
+        const bars=Array.from({length:6},(_,i)=>
+          `<div class="bar" style="background:${i<games?g.c:'#e2e8f0'};opacity:${i<games?1:.3}"></div>`
+        ).join("");
+        return `<div class="stats-row">
+          <div class="stats-info">
+            <span class="stats-name">${p.n}</span>${tag}
+            <span class="stats-meta" style="color:${mc}">${p.g} · ${p.e}</span>
+          </div>
+          <div class="stats-bars">${bars}<span class="stats-count" style="color:${g.c}">${games}</span></div>
+        </div>`;
+      }).join("");
+      return `<div class="stats-card">
+        <div class="stats-card-head" style="background:${g.c}">${g.l}</div>
+        <div>${rows}</div>
+      </div>`;
+    }).join("");
+    panel.innerHTML=html;
+  }
+}
+
+render();
+</script>
+</body>
+</html>
